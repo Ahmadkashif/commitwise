@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Commitwise</title>
+<style>
+*,*:before,*:after{box-sizing:border-box}
+:root{--sky:#dbe9f4;--deep:#12304f;--water:#3f88c5;--loss:#e4572e;--foam:#f6fafd;--mist:#a9c6de}
+body{margin:0;background:var(--sky);color:var(--deep);font:17px/1.55 "Trebuchet MS","Segoe UI",Verdana,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:36px 24px 60px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:0 0 12px;max-width:19em;font-weight:700;letter-spacing:-.02em}
+h2{font-size:25px;line-height:1.2;margin:56px 0 10px}p{max-width:68ch;margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+button{font:inherit;color:inherit;background:none;border:2px solid var(--deep);border-radius:99px;padding:5px 15px;cursor:pointer}
+button[aria-pressed=true]{background:var(--deep);color:var(--foam)}
+:focus-visible{outline:3px solid var(--loss);outline-offset:2px}
+.tank{background:var(--foam);border-radius:6px 6px 28px 28px;margin-top:14px;padding:18px 20px 22px}
+.tank svg{display:block;width:100%;touch-action:pan-y}
+svg text{font:14px "Trebuchet MS","Segoe UI",sans-serif;fill:var(--deep)}
+.say{font-size:clamp(20px,2.6vw,27px);line-height:1.3;margin:4px 0 12px;max-width:none}
+.loss{color:#b83a16}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 28px;margin-top:16px}
+label{display:block;font-size:16px}input[type=range]{width:100%;accent-color:var(--deep);height:28px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;font-size:16px}
+.small{font-size:15px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px}th,td{text-align:right;padding:9px 10px;border-top:2px solid var(--mist);font-variant-numeric:tabular-nums}
+th:first-child{text-align:left;font-weight:400;padding-left:0}thead th{border:0;font-weight:700}.us th,.us td{font-weight:700!important}
+a{color:inherit}
+@media(max-width:700px){main{padding:24px 14px 40px}.controls{grid-template-columns:1fr}.tank{padding:14px 10px 18px}thead{display:none}tr{display:block;border-top:2px solid var(--mist);padding:8px 0}th,td{display:flex;justify-content:space-between;border:0;padding:2px 0}td:before{content:attr(data-l)}th:first-child{font-weight:700}}
+</style></head><body><main>
+<h1>How much cloud should you promise to pay for?</h1>
+<p>Promise to pay for a year and each machine costs about 62% of the normal price, used or not. Too small a promise misses the discount. Too large a promise pays for nothing. Commitwise tries every size on 200 possible futures, taken from what really happened to similar users.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Example"></div>
+<div class="tank">
+<p class="say" id="say" aria-live="polite"></p>
+<svg id="water" role="img" aria-label="Use in the past 10 days, possible futures, and the promised size"></svg>
+<svg id="dots" role="img" aria-label="Each dot is one future, placed by the money saved"></svg>
+<div class="row"><span>Jump to:</span><button id="best">Best average</button><button id="careful">Careful</button><button id="usual">Best for the past</button></div>
+<div class="controls">
+<label>Promised size: <b id="lv"></b><input type="range" id="level" min="0" max="1000"></label>
+<label>Planned change: use goes to <b id="fv"></b><input type="range" id="factor" min="0" max="200" step="5" value="100"></label>
+<label>It starts <b id="wv"></b><input type="range" id="when" min="0" max="95" step="5" value="50"></label>
+</div>
+<div class="row"><span>Length:</span><button id="short" aria-pressed="true">20 days, checked</button><button id="year" aria-pressed="false">A year, stretched</button><button id="real" aria-pressed="false">Show what really happened</button></div>
+</div>
+<p class="small" style="margin-top:14px">These are four real, anonymous Azure subscriptions from 2019, picked by hand to show different shapes. Most are much flatter. Use is counted in processor cores.</p>
+
+<h2>It avoids some of the worst mistakes. It does not save more on average.</h2>
+<p>We chose a size for {{N}} subscriptions after 10 days, and then looked at the next 20. The average saving was {{A}}, against {{B}} for the usual advice. That gap is too small to call: its 95% range is {{G0}} to {{G1}} points. In the worst 5 of 100 cases the loss was {{AW}} instead of {{BW}}, better by {{W0}} to {{W1}} points. If you only want to avoid a loss, the simplest rule does that best: promise no more than your lowest hour. It saves a little less.</p>
+<table><thead><tr><th>Way to choose the size</th><th>Average saving</th><th>Lost money</th><th>Worst 5 in 100</th></tr></thead><tbody>{{TABLE}}</tbody></table>
+<p class="small">Savings are a share of the normal cost in the week before the decision. "Worst 5 in 100" is the average result of the worst twentieth.</p>
+<p>{{STEADY}} of these subscriptions hardly moved in the week before, and any method does well on them. These are the {{NMOVING}} that did move:</p>
+<table><thead><tr><th>Way to choose the size</th><th>Average saving</th><th>Lost money</th><th>Worst 5 in 100</th></tr></thead><tbody>{{MOVING}}</tbody></table>
+
+<h2>Are the odds true?</h2>
+<p>For the size that the usual advice picks, Commitwise gives the odds of losing money. Here they are next to what happened. Most groups are close. The lowest group lost more often than we said, and so did the small group from 10 to 20 in 100.</p>
+<table><thead><tr><th>Odds we gave</th><th>Subscriptions</th><th>Said, on average</th><th>Lost money</th></tr></thead><tbody>{{ODDS}}</tbody></table>
+<p>We also gave a range that should hold 80 of 100 results. It held {{COVER}} of them.</p>
+
+<h2>A year is a much bigger bet than 20 days</h2>
+<p>The data covers 30 days, so nobody can check a year with it. Commitwise can join short futures end to end to stretch them. For {{SN}} test subscriptions, that changes the advice: promise {{Y1}} of last week's use instead of {{S1}}, expect to save {{Y2}} instead of {{S2}}, and accept odds of a loss of {{Y3}} instead of {{S3}}. Read these as a warning, not as a forecast.</p>
+
+<h2>What this cannot tell you</h2>
+<p>All the use comes from Microsoft's own teams in one region in 2019. Your company may behave differently. Ten days of history cannot show a season. The price is a public Azure price level of 2026, applied to use from 2019. Only you know about a planned move, which is why there is a slider for it.</p>
+<p class="small">Use: <a href="https://github.com/Azure/AzurePublicDataset">Azure Public Dataset</a> V2, CC BY 4.0, added up by hour for each subscription. The possible futures come from {{LIB}} subscriptions that are not in the test. No language model is used. This is not financial advice.</p>
+</main><script>
+const D={{DATA}},$=i=>document.getElementById(i),RATE=.62,NS='http://www.w3.org/2000/svg';let ex=D[0],mode='short',level=0,real=false,now;
+D.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.name;b.onclick=()=>{ex=d;real=false;$('factor').value=100;reset()};d.b=b;$('tabs').append(b)});
+function profile(){const p=ex.past.slice(-168).sort((a,b)=>a-b),u=[0];p.forEach(v=>u.push(u[u.length-1]+v));return{p,u}}
+function used(P,x){let a=0,b=P.p.length;while(a<b){const m=a+b>>1;P.p[m]<x?a=m+1:b=m}return(P.u[a]+(P.p.length-a)*x)/P.p.length}
+function paths(){const n=ex.paths[mode][0].length,f=$('factor').value/100,w=Math.round($('when').value/100*n);return ex.paths[mode].map(r=>f==1?r:r.map((v,i)=>i>=w?v*f:v))}
+function saved(P,R,x){return R.map(r=>{let s=0;for(const v of r){const k=Math.max(v,1e-9);s+=k*used(P,x/k)}return s/r.length-RATE*x})}
+function calc(){const P=profile(),R=paths(),mean=P.u[P.p.length]/P.p.length;const base=Math.max(1e-9,R.reduce((s,r)=>s+r.reduce((a,b)=>a+b,0)/r.length,0)/R.length*mean);
+ let best=[-1,0],care=[-1,0];for(const x of ex.levels){const s=saved(P,R,x),m=s.reduce((a,b)=>a+b,0)/s.length/base,o=s.filter(v=>v<-1e-9*base).length/s.length;if(m>best[0]+1e-12)best=[m,x,o];if(o<=.1&&m>care[0]+1e-12)care=[m,x,o]}
+ const h=[...ex.past].sort((a,b)=>a-b);now={P,R,base,mean,best,care,usual:h[Math.max(0,Math.ceil(h.length*(1-RATE)-1e-9)-1)]}}
+function el(s,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.append(e);return e}
+const fmt=v=>Math.round(v).toLocaleString('en'),pc=v=>(v<0?'\u2212':'')+Math.abs(100*v).toFixed(0)+'%';
+function max(){return Math.max(...ex.past)*1.5}
+function draw(){const{P,R,base,mean}=now,s=$('water'),W=Math.max(300,s.clientWidth||1000),H=W<600?250:300,top=max(),y=v=>H-24-(H-50)*Math.min(1.04,v/top),mid=W*.46;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';s.replaceChildren();
+ let d=`M0 ${y(0)}`;ex.past.forEach((v,i)=>d+=`L${(i/239*mid).toFixed(1)} ${y(v).toFixed(1)}`);el(s,'path',{d:d+`L${mid} ${y(0)}Z`,fill:'#3f88c5'});
+ const n=R[0].length,x=i=>mid+(W-mid)*i/(n-1),q=(i,f)=>R.map(r=>r[i]*mean).sort((a,b)=>a-b)[Math.round(f*199)];
+ for(const[a,b,c]of[[.05,.95,'#cfe1f0'],[.25,.75,'#a5c8e4']]){let u='M',l='';for(let i=0;i<n;i++){u+=(i?'L':'')+x(i).toFixed(1)+' '+y(q(i,b)).toFixed(1);l='L'+x(i).toFixed(1)+' '+y(q(i,a)).toFixed(1)+l}el(s,'path',{d:u+l+'Z',fill:c})}
+ let m='M';for(let i=0;i<n;i++)m+=(i?'L':'')+x(i).toFixed(1)+' '+y(q(i,.5)).toFixed(1);el(s,'path',{d:m,fill:'none',stroke:'#3f88c5','stroke-width':2.5});
+ if(real&&mode=='short'){let r='M';ex.real.forEach((v,i)=>r+=(i?'L':'')+x(i).toFixed(1)+' '+y(v).toFixed(1));el(s,'path',{d:r,fill:'none',stroke:'#12304f','stroke-width':4,'stroke-linejoin':'round'})}
+ el(s,'line',{x1:0,x2:W,y1:y(level),y2:y(level),stroke:'#e4572e','stroke-width':3});el(s,'text',{x:4,y:y(level)-10,style:'fill:#b83a16;font-weight:700;paint-order:stroke;stroke:#f6fafd;stroke-width:6px;stroke-linejoin:round'},`Promise ${fmt(level)}`);
+ el(s,'line',{x1:mid,x2:mid,y1:14,y2:y(0),stroke:'#12304f','stroke-dasharray':'3 5'});el(s,'text',{x:0,y:H-5},'Past 10 days');el(s,'text',{x:mid+6,y:H-5},mode=='short'?'Next 20 days: 200 futures':'Next year: stretched');
+ const v=saved(P,R,level).map(a=>a/base),avg=v.reduce((a,b)=>a+b,0)/200,lost=v.filter(a=>a<-1e-9).length;
+ const g=$('dots'),bins=W<600?50:130,lo=-.7,hi=.45,cols=Array(bins).fill(0),step=W/bins,r=Math.min(3.6,step*.42);v.sort((a,b)=>a-b);
+ const at=v.map(a=>{const b=Math.max(0,Math.min(bins-1,Math.floor((a-lo)/(hi-lo)*bins)));return[b,cols[b]++,a]}),tall=Math.max(...cols),gap=Math.min(2*r+1.5,190/tall),h2=Math.max(90,Math.min(215,tall*gap+20))+26;
+ g.setAttribute('viewBox',`0 0 ${W} ${h2}`);g.style.height=h2+'px';g.replaceChildren();const zero=(0-lo)/(hi-lo)*W;
+ el(g,'line',{x1:zero,x2:zero,y1:12,y2:h2-22,stroke:'#12304f','stroke-width':2});
+ for(const[b,k,a]of at)el(g,'circle',{cx:((b+.5)*step).toFixed(1),cy:(h2-28-r-k*gap).toFixed(1),r:r.toFixed(1),fill:a<-1e-9?'#e4572e':'#3f88c5'});
+ el(g,'text',{x:zero-8,y:h2-5,'text-anchor':'end'},'Loses money');el(g,'text',{x:zero+8,y:h2-5},'Saves money');
+ let t=`Promise <b>${fmt(level)} cores</b>: expect to save <b>${pc(avg)}</b>. <span class="loss"><b>${lost}</b> of 200 futures lose money.</span>`;
+ if(real&&mode=='short'){const u=ex.future.reduce((a,b)=>a+Math.min(b,level),0)/ex.future.length-RATE*level;const c=ex.future.reduce((a,b)=>a+b,0)/ex.future.length;t+=u<0?` In reality it lost ${pc(-u/c)} of the normal cost.`:` In reality it saved ${pc(u/c)} of the normal cost.`}
+ $('say').innerHTML=t;$('lv').textContent=fmt(level)+' cores';$('fv').textContent=$('factor').value+'%';$('wv').textContent=+$('when').value?(mode=='short'?'on day '+Math.round($('when').value/100*20):'in week '+Math.round($('when').value/100*52)):'at once';
+ $('level').value=level/max()*1000;D.forEach(d=>d.b.setAttribute('aria-pressed',d==ex));for(const k of['short','year'])$(k).setAttribute('aria-pressed',mode==k);$('real').setAttribute('aria-pressed',real);$('real').disabled=mode=='year';$('real').style.opacity=mode=='year'?.4:1}
+function reset(){calc();level=now.best[1];draw()}
+$('level').oninput=e=>{level=e.target.value/1000*max();draw()};$('factor').oninput=$('when').oninput=reset;
+$('best').onclick=()=>{level=now.best[1];draw()};$('careful').onclick=()=>{level=now.care[1];draw()};$('usual').onclick=()=>{level=now.usual;draw()};
+$('short').onclick=()=>{mode='short';reset()};$('year').onclick=()=>{mode='year';real=false;reset()};$('real').onclick=()=>{real=!real;draw()};addEventListener('resize',draw);reset();
+</script></body></html>

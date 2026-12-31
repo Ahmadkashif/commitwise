@@ -7,7 +7,7 @@ Cloud providers give a large discount if you promise to pay for a fixed amount f
 ## Quick start
 
 ```sh
-uv run commitwise demo                        # offline, about 25 seconds, writes demo/index.html
+uv run commitwise demo                        # offline, one to three minutes, writes demo/index.html
 uv run commitwise plan use.csv --rate 0.62    # your own use: one row per hour, last column is the use
 uv run commitwise plan use.csv --rate 0.62 --change 90:0.5:0.7
 ```
